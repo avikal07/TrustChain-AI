@@ -1,52 +1,60 @@
-# TrustChain AI: a self-auditing decision engine
+# TrustChain AI
 
-A loan-approval prototype that explains and audits its decisions, then learns from simulated outcomes.
-Fully local: no API keys, no logins. Ollama is optional.
+TrustChain AI is a self-auditing decision engine demonstrated with synthetic loan applications. It explains which evidence informed a decision, flags missing or conflicting claims, and learns from simulated outcomes.
 
-## MVP demo
+**[Open the live MVP on Render](https://trustchain-ai-nwhc.onrender.com/)**
 
-[Watch the 2:54 TrustChain AI walkthrough](https://youtu.be/oH0sC5FEdz8) for the SpectoV National Hackathon AI track (SNH-AI-05).
+SpectoV National Hackathon 2026 · AI Track · SNH-AI-05
 
-To try the runnable MVP, follow the local setup below. In **Overview**, click **Run guided demo** to process 750 synthetic loan applications across three rounds. Open **Decisions** to inspect conflicting evidence, then use **Learning** to see how verified outcomes affect source trust. In **Audit chain**, verify the records and simulate tampering. In **New case**, leave income and credit score blank to see how the engine escalates missing evidence for human review.
+## Explore the live MVP
 
-## Run it
-1. Install Python 3.10+.
-2. `start.bat` (Windows) or `./start.sh` (Mac/Linux). It creates a virtual environment, installs packages and opens http://localhost:8000.
-   Manual: `pip install -r requirements.txt && python run.py`
-3. Click **Run guided demo** on the Overview page (about 10 seconds).
+1. In **Overview**, select **Run guided demo** to process 750 synthetic applications in three rounds.
+2. In **Decisions**, open a case to inspect its evidence graph, source provenance, confidence score, and policy checks.
+3. In **Learning**, see how verified claims change source reliability and how outcome feedback calibrates confidence.
+4. In **Audit chain**, verify the decision records or simulate a change to see the verifier flag it.
+5. In **New case**, enter a synthetic application with missing income or credit score to see it escalated for human review.
 
-### Optional: local LLM with Ollama
-Install Ollama, then `ollama pull llama3.2` and keep it running. The app detects it automatically
-(set `OLLAMA_MODEL` to use another model). Ollama is used for plain-language explanations (checked so it can
-only cite real evidence/rule IDs) and for extracting fields from pasted document text. Without it, built-in
-templates and regex extraction are used, and every feature still works.
+The hosted demo shares its state across visitors. Running the guided demo replaces the current demo records. Use synthetic inputs only. The free Render service may take about a minute to wake after inactivity, and its SQLite state can reset when the instance restarts.
 
-## What each requirement maps to
-| Requirement | Where |
-|---|---|
-| Evidence used, provenance | `app/evidence.py`; every claim has source, type, timestamp, reliability, SHA-256 hash |
-| Evidence graph | `app/graph.py` (networkx), drawn in the decision page |
-| Conflict detection | `graph.detect_conflicts`, severity weighted by the two sources' reliability |
-| Missing information | `graph.detect_missing` against a weighted required-fields schema |
-| Decision engine | `app/engine.py`: hard policy rules + calibrated logistic model + escalation |
-| Confidence | model certainty x coverage x conflict discount x source reliability, then isotonic calibration |
-| Machine-readable trace | `app/audit.py`; JSON per decision with a SHA-256 hash chain |
-| Outcome feedback | `app/feedback.py`: Beta trust updates, calibrator refit, Brier and calibration error |
-| Error attribution | counterfactual ablation over all source subsets + evidence-correction test, five failure classes, targeted fixes |
+## How it works
 
-## How learning works
-- Source trust is a Beta distribution per source. Verified claims raise alpha, wrong ones raise beta.
-  Conflicting values are resolved with weight trust^3, so a distrusted source quietly loses influence.
-- A calibrator maps raw confidence to the observed rate of correct decisions.
-- Failures are attributed and fixed: conflict weight raised, missing-field weight raised, rule thresholds tightened.
-- Re-run any decision from the UI to see how the new knowledge changes its confidence.
+| Stage | Implementation |
+| --- | --- |
+| Evidence | Extracts claims and records their source, timestamp, reliability, and SHA-256 hash. A NetworkX graph captures relationships and identifies conflicts and missing fields. |
+| Decision | Combines lending policy rules with a calibrated logistic regression model. Applications are approved, rejected, or escalated for human review. |
+| Confidence | Adjusts decision confidence for evidence coverage, source reliability, and conflicts. Isotonic calibration uses feedback to align confidence with observed correctness. |
+| Audit | Stores a machine-readable trace in a SHA-256 hash chain. The verifier checks both the record contents and the links between records. |
+| Outcome feedback | Updates source reliability and tests whether removing or correcting evidence would change a failed decision. |
 
-## Simulation notes (honest limits)
-- Data is synthetic. One source (`salary_slip`) is deliberately unreliable; others inject planted conflicts and gaps.
-- Outcomes are revealed by the simulator for every case. In real lending, rejected applicants have no outcome
-  (selective labels), so a production version would need reject-inference or randomised exploration.
-- Policy-mandated rejections are shown but not scored, since a rule is not a probabilistic judgement.
+The stack uses Python, FastAPI, Uvicorn, NumPy, scikit-learn, NetworkX, and SQLite. The dashboard uses HTML, CSS, and JavaScript with bundled chart and graph libraries.
 
-## Layout
-`app/` backend, `static/` dashboard (fonts and charts are bundled, works offline), `data/` SQLite db and model.
-API docs: http://localhost:8000/docs
+## Run locally
+
+Install Python 3.10 or later, then clone the repository.
+
+```sh
+git clone https://github.com/avikal07/TrustChain-AI.git
+cd TrustChain-AI
+```
+
+- **Windows PowerShell** — run `\.\start.bat`.
+- **macOS or Linux** — run `bash start.sh`.
+
+The launcher installs dependencies in a virtual environment and starts the dashboard at [localhost:8000](http://localhost:8000/). Interactive API documentation is available at [localhost:8000/docs](http://localhost:8000/docs).
+
+### Optional local language model
+
+For text extraction and plain-language explanations, run Ollama locally and download the default model with `ollama pull llama3.2`. Set `OLLAMA_MODEL` to select a different model. TrustChain uses built-in extraction and explanation templates when Ollama is unavailable.
+
+## Repository layout
+
+| Path | What it contains |
+| --- | --- |
+| [`app/`](app/) | FastAPI routes, evidence graph, risk model, decision rules, audit verification, and simulation |
+| [`static/`](static/) | Dashboard and bundled frontend assets |
+| [`run.py`](run.py) | Local application launcher |
+| `data/` | SQLite database and trained model generated locally at startup |
+
+## Evaluation scope
+
+The simulator generates all applicant data and outcomes and deliberately introduces unreliable sources, conflicts, and missing fields. It reveals outcomes even for rejected applications, which makes feedback measurable across scenarios. These results describe prototype behavior on synthetic data. Policy-mandated rejections are excluded from the automatic decision accuracy metric.
