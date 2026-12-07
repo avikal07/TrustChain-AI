@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrustChain AI - self-auditing decisions</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="rail" aria-label="Main navigation">
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="9" width="10" height="10" rx="2" fill="none" stroke="#7fd1c7" stroke-width="2"/><rect x="16" y="9" width="10" height="10" rx="2" fill="#7fd1c7"/><path d="M12 14h4" stroke="#7fd1c7" stroke-width="2"/></svg>
+      <div><b>TrustChain</b><span>Self-auditing decisions</span></div>
+    </div>
+    <nav id="nav">
+      <a href="#/overview" data-r="overview">Overview</a>
+      <a href="#/decisions" data-r="decisions">Decisions</a>
+      <a href="#/learning" data-r="learning">Learning</a>
+      <a href="#/audit" data-r="audit">Audit chain</a>
+      <a href="#/new" data-r="new">New case</a>
+    </nav>
+    <div class="rail-foot">
+      <div id="chip-ollama" class="chip"></div>
+      <div id="chip-chain" class="chip"></div>
+    </div>
+  </aside>
+  <main id="main" tabindex="-1"></main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="/static/vendor/chart.umd.js"></script>
+<script src="/static/vendor/vis-network.min.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
