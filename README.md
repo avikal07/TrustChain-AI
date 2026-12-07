@@ -1,7 +1,13 @@
 # TrustChain AI: a self-auditing decision engine
 
-A loan-approval engine that explains and audits its own decisions, then learns from real outcomes.
+A loan-approval prototype that explains and audits its decisions, then learns from simulated outcomes.
 Fully local: no API keys, no logins. Ollama is optional.
+
+## MVP demo
+
+[Watch the 2:54 TrustChain AI walkthrough](https://youtu.be/oH0sC5FEdz8) for the SpectoV National Hackathon AI track (SNH-AI-05).
+
+To try the runnable MVP, follow the local setup below. In **Overview**, click **Run guided demo** to process 750 synthetic loan applications across three rounds. Open **Decisions** to inspect conflicting evidence, then use **Learning** to see how verified outcomes affect source trust. In **Audit chain**, verify the records and simulate tampering. In **New case**, leave income and credit score blank to see how the engine escalates missing evidence for human review.
 
 ## Run it
 1. Install Python 3.10+.
